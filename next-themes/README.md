@@ -1,3 +1,9 @@
+> **Fork notice:** This package is forked from [pacocoursey/next-themes](https://github.com/pacocoursey/next-themes).
+> 
+> **Changes:**
+> - Fixed React 19 compatibility: replaced `<script>` JSX in `ThemeScript` with `useInsertionEffect` to resolve *"Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client."*
+> - Fixed a pre-existing bug in `script.ts` where `updateDOM` incorrectly fell back to the raw theme name when a `value` mapping was provided but the theme had no mapped value.
+
 # next-themes ![next-themes minzip package size](https://img.shields.io/bundlephobia/minzip/next-themes) [![Version](https://img.shields.io/npm/v/next-themes.svg?colorB=green)](https://www.npmjs.com/package/next-themes)
 
 An abstraction for themes in your React app.

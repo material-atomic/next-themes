@@ -1,5 +1,5 @@
 {
-  "name": "next-themes",
+  "name": "@ecosy/next-themes",
   "version": "0.4.6",
   "license": "MIT",
   "main": "./dist/index.js",
@@ -31,6 +31,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/pacocoursey/next-themes.git"
+    "url": "https://github.com/material-atomic/next-themes.git"
   }
 }
