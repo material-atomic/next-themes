@@ -13,15 +13,20 @@ export const script = (
 
   function updateDOM(theme: string) {
     const attributes = Array.isArray(attribute) ? attribute : [attribute]
+    const name = value ? value[theme] : theme
 
     attributes.forEach(attr => {
       const isClass = attr === 'class'
       const classes = isClass && value ? themes.map(t => value[t] || t) : themes
       if (isClass) {
         el.classList.remove(...classes)
-        el.classList.add(value && value[theme] ? value[theme] : theme)
+        if (name) el.classList.add(name)
       } else {
-        el.setAttribute(attr, theme)
+        if (name) {
+          el.setAttribute(attr, name)
+        } else {
+          el.removeAttribute(attr)
+        }
       }
     })
 

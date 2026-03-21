@@ -488,15 +488,18 @@ describe('setTheme', () => {
 })
 
 describe('inline script', () => {
-  test('should pass props to script', () => {
+  test('should apply theme without rendering a script tag on client', () => {
     act(() => {
       render(
-        <ThemeProvider defaultTheme="light" scriptProps={{ 'data-test': '1234' }}>
+        <ThemeProvider defaultTheme="light">
           <HelperComponent />
         </ThemeProvider>
       )
     })
 
-    expect(document.querySelector('script[data-test="1234"]')).toBeTruthy()
+    // Script tag should not be rendered on client (React 19 compatibility)
+    expect(document.querySelector('script')).toBeNull()
+    // Theme should still be applied via useInsertionEffect
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light')
   })
 })

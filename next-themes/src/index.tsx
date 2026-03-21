@@ -184,20 +184,36 @@ const Theme = ({
   )
 }
 
-export const ThemeScript = React.memo(
-  ({
-    forcedTheme,
-    storageKey,
+const ThemeScriptInjector = ({
+  forcedTheme,
+  storageKey,
+  attribute,
+  enableSystem,
+  enableColorScheme,
+  defaultTheme,
+  value,
+  themes,
+  nonce,
+  scriptProps
+}: Omit<ThemeProviderProps, 'children'> & { defaultTheme: string }) => {
+  const scriptArgs = JSON.stringify([
     attribute,
-    enableSystem,
-    enableColorScheme,
+    storageKey,
     defaultTheme,
-    value,
+    forcedTheme,
     themes,
-    nonce,
-    scriptProps
-  }: Omit<ThemeProviderProps, 'children'> & { defaultTheme: string }) => {
-    const scriptArgs = JSON.stringify([
+    value,
+    enableSystem,
+    enableColorScheme
+  ]).slice(1, -1)
+
+  const scriptContent = `(${script.toString()})(${scriptArgs})`
+
+  // useInsertionEffect fires synchronously before DOM mutations are visible,
+  // preventing FOUC. This replaces the <script> tag which React 19 no longer
+  // executes on the client.
+  React.useInsertionEffect(() => {
+    script(
       attribute,
       storageKey,
       defaultTheme,
@@ -206,18 +222,26 @@ export const ThemeScript = React.memo(
       value,
       enableSystem,
       enableColorScheme
-    ]).slice(1, -1)
+    )
+  }, [])
 
+  // During SSR, render the script tag so it's included in the initial HTML
+  // payload for FOUC prevention before JS hydration
+  if (isServer) {
     return (
       <script
         {...scriptProps}
         suppressHydrationWarning
-        nonce={typeof window === 'undefined' ? nonce : ''}
-        dangerouslySetInnerHTML={{ __html: `(${script.toString()})(${scriptArgs})` }}
+        nonce={nonce}
+        dangerouslySetInnerHTML={{ __html: scriptContent }}
       />
     )
   }
-)
+
+  return null
+}
+
+export const ThemeScript = React.memo(ThemeScriptInjector)
 
 // Helpers
 const getTheme = (key: string, fallback?: string) => {
