@@ -225,20 +225,27 @@ const ThemeScriptInjector = ({
     )
   }, [])
 
-  // During SSR, render the script tag so it's included in the initial HTML
-  // payload for FOUC prevention before JS hydration
-  if (isServer) {
-    return (
-      <script
-        {...scriptProps}
-        suppressHydrationWarning
-        nonce={nonce}
-        dangerouslySetInnerHTML={{ __html: scriptContent }}
-      />
-    )
-  }
-
-  return null
+  // Rendered on both sides, and that is not redundancy — it is what makes
+  // hydration match. Returning the tag on the server and null on the client
+  // leaves React with a child that exists in the HTML and not in the tree, and
+  // `suppressHydrationWarning` does not cover that: it forgives an element's
+  // attributes and text, not its absence. The result is "Hydration failed" and
+  // the whole subtree re-rendered on the client.
+  //
+  // The two paths do different work and neither is wasted. On the server the
+  // tag reaches the browser's parser, which runs it before first paint — no
+  // effect can be early enough to replace that. On a client render React
+  // inserts the tag through the DOM, where a script never executes, so the
+  // insertion effect above is what applies the theme. On hydration both
+  // happen; applying the same class twice costs nothing.
+  return (
+    <script
+      {...scriptProps}
+      suppressHydrationWarning
+      nonce={nonce}
+      dangerouslySetInnerHTML={{ __html: scriptContent }}
+    />
+  )
 }
 
 export const ThemeScript = React.memo(ThemeScriptInjector)
