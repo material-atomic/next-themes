@@ -164,6 +164,7 @@ All your theme configuration is passed to ThemeProvider.
   - value is an `object` where key is the theme name and value is the attribute value ([example](#differing-dom-attribute-and-theme-name))
 - `nonce`: Optional nonce passed to the injected `script` tag, used to allow-list the next-themes script in your CSP
 - `scriptProps`: Optional props to pass to the injected `script` tag ([example](#using-with-cloudflare-rocket-loader))
+- `disableScript = false`: Skip the injected `script` tag. Use it in apps rendered only in the browser (Vite, CRA), where the tag never runs and React 19 warns about it; the theme is still applied before paint.
 
 ### useTheme
 

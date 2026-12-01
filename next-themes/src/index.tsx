@@ -43,7 +43,8 @@ const Theme = ({
   value,
   children,
   nonce,
-  scriptProps
+  scriptProps,
+  disableScript
 }: ThemeProviderProps) => {
   const [theme, setThemeState] = React.useState(() => getTheme(storageKey, defaultTheme))
   const [resolvedTheme, setResolvedTheme] = React.useState(() => theme === 'system' ? getSystemTheme() : theme)
@@ -175,7 +176,8 @@ const Theme = ({
           value,
           themes,
           nonce,
-          scriptProps
+          scriptProps,
+          disableScript
         }}
       />
 
@@ -194,7 +196,8 @@ const ThemeScriptInjector = ({
   value,
   themes,
   nonce,
-  scriptProps
+  scriptProps,
+  disableScript
 }: Omit<ThemeProviderProps, 'children'> & { defaultTheme: string }) => {
   const scriptArgs = JSON.stringify([
     attribute,
@@ -238,6 +241,8 @@ const ThemeScriptInjector = ({
   // inserts the tag through the DOM, where a script never executes, so the
   // insertion effect above is what applies the theme. On hydration both
   // happen; applying the same class twice costs nothing.
+  if (disableScript) return null
+
   return (
     <script
       {...scriptProps}

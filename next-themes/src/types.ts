@@ -54,4 +54,8 @@ export interface ThemeProviderProps extends React.PropsWithChildren<unknown> {
   nonce?: string
   /** Props to pass the inline script */
   scriptProps?: ScriptProps
+  /** Skip the inline <script> tag. For apps rendered only in the browser (Vite, CRA): there is no server HTML for the tag to
+   *  run in, and React warns that it encountered a script tag. The theme is still applied before paint by an insertion effect.
+   *  Leave it off for server-rendered apps (Next.js), where the tag is what prevents the flash of the wrong theme. */
+  disableScript?: boolean
 }
